@@ -19,7 +19,7 @@ A Google-Docs-style collaborative editor where up to 50 users edit the same docu
 | Hidden-viva scenario test: 3 replicas edit same word offline, wrong clock, all 6 sync orders | Done — passing |
 | Merge 100,000 offline ops in < 2 s | Done — ~0.87 s on dev laptop |
 | Tombstone GC: metadata < 3× document size after GC | **Next milestone** |
-| Yjs reference benchmarks | **Next milestone** |
+| Yjs reference benchmark (`benchmarks/reference/bench.mjs`, Yjs 13.6.33, reference only) | Done — Yjs merges 100k offline ops in ~1.5 ms; ours ~0.68 s (both under the 2 s target) |
 
 ## Quick start
 
@@ -28,6 +28,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests -q -k "not convergence_under"   # fast unit + viva tests (~1 s)
 python -m pytest tests -q -k "convergence_under"       # 10,000-case Hypothesis run (~70 s)
 python benchmarks/bench_merge.py                       # 100k-op offline merge benchmark
+node benchmarks/reference/bench.mjs                    # Yjs reference (needs npm install in benchmarks/reference)
 ```
 
 ## Design in one paragraph
@@ -40,6 +41,7 @@ Every typed character is a node with a globally unique id `(lamport, replica_id)
 crdt/sequence.py          core CRDT implementation (no external CRDT deps)
 tests/test_sequence.py    unit tests, viva fault scenario, 10k-case property test
 benchmarks/bench_merge.py 100,000 offline op merge benchmark
+benchmarks/reference/     Yjs reference benchmark (comparison only, never imported by crdt/)
 CONTRIBUTING.md           team workflow, branching and ownership
 ```
 
