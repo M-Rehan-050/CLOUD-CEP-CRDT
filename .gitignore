@@ -4,3 +4,9 @@ node_modules/
 
 __pycache__/
 *.pyc
+
+# TLA+ tooling and model-checker output
+spec/tla2tools.jar
+spec/states/
+spec/*.old
+spec/*_TTrace_*

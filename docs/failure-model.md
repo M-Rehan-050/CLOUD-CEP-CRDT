@@ -77,8 +77,15 @@ case.
 
 - Each replica registers all 5 member ids in its version vectors at startup.
 - A tombstone is collectable only when every member's vector covers the delete
-  op's id and the tombstone is a leaf of the origin tree (leaf pruning). An
+  op's id, the local replica dominates every known member's version vector (so
+  an in-flight insert that references the tombstone as its origin cannot be
+  orphaned), and the tombstone is a leaf of the origin tree (leaf pruning). An
   offline member therefore blocks GC of tombstones it has not acknowledged; this
   is the storage-vs-coordination conflict from the brief, resolved in favour of
-  convergence.
+  convergence. The dominance condition was shown necessary by the TLA+ model
+  (`spec/README.md`): removing it violates `GCSafe`.
+- Undo of a delete restores the text by inserting a fresh node (and its active
+  formatting) at the old origin instead of emitting `set_deleted FALSE`. This
+  avoids resurrecting a tombstone that another replica may already have
+  collected; the model checker found that race as a `Convergence` violation.
 - GC is optional and idempotent; nodes run it on demand via `POST /gc`.

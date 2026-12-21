@@ -193,6 +193,10 @@ class Replica:
             raise IndexError(f"delete range {index}..{end} out of bounds")
         group: list[tuple[Any, ...]] = []
         for target in vis[index:end]:
+            node = self._nodes[target]
+            attrs = tuple(
+                sorted(attr for attr, (on, _) in node.formats.items() if on)
+            )
             self._emit(
                 {
                     "op": "set_deleted",
@@ -201,7 +205,9 @@ class Replica:
                     "value": True,
                 }
             )
-            group.append(("set_deleted", target, False))
+            # ponytail: undo restores by inserting a fresh node instead of
+            # undelete, because GC may have collected the old tombstone by then.
+            group.append(("restore", target, node.origin, node.char, attrs))
         self._undo.append(group)
 
     def set_format(self, start: int, end: int, attr: str, value: bool) -> None:
@@ -231,7 +237,32 @@ class Replica:
         group = self._undo.pop()
         emitted: list[dict[str, Any]] = []
         for action in reversed(group):
-            if action[0] == "set_deleted":
+            if action[0] == "restore":
+                _, target, origin, char, attrs = action
+                if target not in self._nodes:
+                    continue  # collected tombstone: nothing left to restore
+                insert = self._emit(
+                    {
+                        "op": "insert",
+                        "id": self._next_id(),
+                        "origin": origin,
+                        "char": char,
+                    }
+                )
+                emitted.append(insert)
+                for attr in attrs:
+                    emitted.append(
+                        self._emit(
+                            {
+                                "op": "format",
+                                "id": self._next_id(),
+                                "target": insert["id"],
+                                "attr": attr,
+                                "value": True,
+                            }
+                        )
+                    )
+            elif action[0] == "set_deleted":
                 _, target, value = action
                 emitted.append(
                     self._emit(
@@ -290,10 +321,24 @@ class Replica:
 
     # ------------------------------------------------------------ GC / state
     def stable(self, ts: Id) -> bool:
-        """True once every known member's version vector covers ``ts``."""
+        """True when it is safe to collect a tombstone whose delete is ``ts``.
+
+        Two conditions are required:
+        1. Every known member's version vector covers ``ts`` (all members have
+           seen the delete).
+        2. This replica has received every op that any member is known to have
+           seen (``self.seen`` dominates every known vector). Otherwise a
+           member's earlier insert that still references the tombstone as its
+           origin may be in flight, and collecting the tombstone would orphan
+           that insert forever.
+        """
         for member in self.vectors:
             if self.vectors[member].get(ts[1], 0) < ts[0]:
                 return False
+        for vec in self.vectors.values():
+            for replica, lamport in vec.items():
+                if self.seen.get(replica, 0) < lamport:
+                    return False
         return True
 
     def gc(self) -> int:

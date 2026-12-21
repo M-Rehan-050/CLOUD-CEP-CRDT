@@ -110,6 +110,67 @@ class GcTests(unittest.TestCase):
         self.assertEqual(a.text(), ">hell")
         self.assertEqual(a.runs(), [(">", ()), ("hell", ("bold",))])
 
+    def test_gc_waits_for_in_flight_insert_referencing_tombstone(self) -> None:
+        """Stability must also mean we received every op members are known to have seen.
+
+        r2 inserts "c" after "b", r1 deletes "b", r2 sees the delete. r3 gets
+        the delete and the vectors (claiming r2 saw everything) but not r2's
+        insert yet. Collecting "b" here would orphan r2's insert forever.
+        """
+        r1, r2, r3 = Replica("r1"), Replica("r2"), Replica("r3")
+        for r in (r1, r2, r3):
+            for m in ("r1", "r2", "r3"):
+                r.add_member(m)
+        r1.append("a")
+        r1.append("b")
+        r2.merge(r1)
+        r2.insert(2, "c")  # origin "b", typed while "b" was still live
+        r1.merge(r2)
+        r1.delete(1, 2)  # delete "b"
+        r2.merge(r1)  # r2 has seen the delete
+        r1.merge(r2)
+
+        # r3 receives a, b and the delete, but r2's insert is still in flight.
+        for op in r1.log:
+            if (op["op"] == "insert" and op["id"][1] == "r1") or op["id"] == (4, "r1"):
+                r3.apply(op)
+        r3.merge_vectors(r1.vectors)
+        r3.merge_vectors(r2.vectors)
+        self.assertFalse(r3.stable((4, "r1")))
+        self.assertEqual(r3.gc(), 0)
+
+        # The in-flight insert arrives; now GC is safe and everyone converges.
+        r3.merge(r2)
+        self.assertTrue(r3.stable((4, "r1")))
+        self.assertEqual(len(r3._pending), 0)  # insert applied, not orphaned
+        r3.gc()
+        r1.gc()
+        r2.gc()
+        self.assertEqual(r1.text(), "ac")
+        self.assertEqual(r3.text(), "ac")
+        self.assertEqual(r1.snapshot(), r2.snapshot())
+        self.assertEqual(r1.snapshot(), r3.snapshot())
+
+    def test_undo_delete_after_peer_gc_converges(self) -> None:
+        """Undo of a delete must not resurrect a tombstone a peer already collected."""
+        a, b = Replica("a"), Replica("b")
+        for r in (a, b):
+            r.add_member("a")
+            r.add_member("b")
+        a.append("a")
+        a.append("b")
+        b.merge(a)
+        b.delete(1)
+        a.merge(b)
+        self.assertEqual(a.gc(), 1)  # a collects "b" while b's undo entry survives
+        b.undo()
+        a.merge(b)
+        self.assertEqual(a.text(), "ab")
+        self.assertEqual(a.text(), b.text())
+        b.merge_vectors(a.vectors)  # learn that a saw the delete and the reinsert
+        self.assertEqual(b.gc(), 1)
+        self.assertEqual(a.snapshot(), b.snapshot())
+
 
 class CodecTests(unittest.TestCase):
     def test_export_import_roundtrip(self) -> None:

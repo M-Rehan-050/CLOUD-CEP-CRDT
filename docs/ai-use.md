@@ -30,6 +30,7 @@ declaration; the same content must appear in the final report.
 | `faults/loadgen.py`, `faults/campaign.py`, `faults/stats.py`, `faults/find_trace.py` — 7 faults × 5 runs, percentiles, Student-t 95 % CI, Jaeger trace finder | AI-written | `tests/test_fault_stats.py`; full campaign pending Docker run |
 | `scripts/local_cluster.py` — no-Docker local cluster runner | AI-written | Used for the local measured run in `docs/sizing.md` |
 | `docs/failure-model.md`, `docs/slos.md`, `docs/sizing.md`, `docs/cost.md`, `docs/citations.md`, this file | AI-written from team decisions and measured results | Team to review before submission; measured cluster fields to be replaced with campaign JSON |
+| `spec/CRDT.tla`, `spec/CRDT.cfg`, `spec/run_tlc.*`, `spec/README.md` - PlusCal/TLA+ model of RGA ops, pending/drain, LWW delete, GC; TLC invariants and dominance counterexample | AI-written from the team's CRDT/GC design | TLC run (3.19M states, 0 errors); counterexample check without `LocalDominates`; regression tests in `tests/test_gc.py` |
 | `README.md`, `CONTRIBUTING.md` | AI-written | Team review |
 
 **Not produced by AI**: the team's choice of topic and CRDT variant (RGA), the
@@ -66,6 +67,12 @@ following user turns (earlier session turns summarized from the checkpoint):
    run; pushed `412a623`.
 5. **Docs** — continuation of the approved plan (fault model, SLOs/error budget,
    sizing, cost, citations, AI-use declaration).
+6. **Formal correctness evidence** - continuation: "strengthen correctness
+   evidence with a TLA+/PlusCal spec model-checked by TLC." AI wrote
+   `spec/CRDT.tla` + `CRDT.cfg`, ran `pcal.trans` and TLC, found two real GC
+   issues (missing local-dominance condition; undelete racing with tombstone
+   GC), fixed `crdt/sequence.py::stable()` and the undo-of-delete encoding,
+   added regression tests, and documented the results in `spec/README.md`.
 
 ## AI mistakes caught and corrected during the work
 
@@ -80,6 +87,15 @@ following user turns (earlier session turns summarized from the checkpoint):
 - Gateway round-robin routing broke sequential edits (different replicas saw
   different prefixes) → replaced with session-sticky routing and failover.
 - Test bug in `test_fault_stats.py` asserting NaN equality → fixed.
+- GC safety bug found by the TLA+ model: `stable(ts)` only checked that members
+  saw the delete, not that the local replica had seen every op members knew
+  about. An in-flight insert referencing a tombstone could be orphaned after
+  GC. Fixed by adding the local-dominance check to `stable()` and adding the
+  regression test `test_gc_waits_for_in_flight_insert_referencing_tombstone`.
+- Undelete/GC race found by the TLA+ model: undo of delete emitted
+  `set_deleted FALSE` against the old node, which could already be collected at
+  a peer. Fixed by making undo of delete insert a fresh node at the old origin
+  (with active formatting) and adding `test_undo_delete_after_peer_gc_converges`.
 
 ## Statement
 
