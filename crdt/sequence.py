@@ -272,13 +272,18 @@ class Replica:
         else:
             self._drain()
 
-    def merge(self, other: "Replica") -> None:
-        """Pull every op known to ``other`` (gossip sync)."""
-        for member, vec in other.vectors.items():
+    def merge_vectors(self, vectors: dict[str, dict[str, int]]) -> None:
+        """Merge version vectors learned from another replica."""
+        for member, vec in vectors.items():
             mine = self.vectors.setdefault(member, {})
             for replica, lamport in vec.items():
                 if lamport > mine.get(replica, 0):
                     mine[replica] = lamport
+        self.vectors[self.replica_id] = self.seen
+
+    def merge(self, other: "Replica") -> None:
+        """Pull every op known to ``other`` (gossip sync)."""
+        self.merge_vectors(other.vectors)
         for op in other.log:
             self.apply(op)
         self.vectors[self.replica_id] = self.seen

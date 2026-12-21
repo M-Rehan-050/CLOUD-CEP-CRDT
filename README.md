@@ -17,15 +17,18 @@ A Google-Docs-style collaborative editor where up to 50 users edit the same docu
 | Wall-clock independence (Lamport clocks only; ±500 ms skew and wrong clocks have zero effect) | Done |
 | Property-based convergence test: 10,000 random concurrent histories (Hypothesis) | Done — passing |
 | Hidden-viva scenario test: 3 replicas edit same word offline, wrong clock, all 6 sync orders | Done — passing |
-| Merge 100,000 offline ops in < 2 s | Done — ~0.87 s on dev laptop |
+| Merge 100,000 offline ops in < 2 s | Done — ~0.68 s on dev laptop |
 | Tombstone GC (version-vector stability; offline members block GC) + compact state codec (`crdt/codec.py`) | Done — 50k tombstones collected; metadata after GC **0.64× compressed / 1.00× raw** of a 100 kB random-text doc (target < 3×) |
 | Yjs reference benchmark (`benchmarks/reference/bench.mjs`, Yjs 13.6.33, reference only) | Done — Yjs merges 100k offline ops in ~1.5 ms; ours ~0.68 s (both under the 2 s target) |
+| 5 replica nodes across 2 simulated regions + gateway (`docker-compose.yml`, `service/app.py`, `infra/`) | Done — 5-node local integration test passes (edits, formatting, kill/restart catch-up, GC) |
+| Observability: Prometheus `/metrics`, structured JSON logs, OpenTelemetry traces across gateway + replicas | Done — integration test asserts one trace spans ≥3 services; Jaeger + Prometheus in compose |
+| Fault campaign harness: 7 fault types × 5 runs, percentiles + 95% CI (`faults/`) | Harness ready; needs Docker run on a teammate machine for the recorded results |
 
 ## Quick start
 
 ```powershell
-pip install -r requirements-dev.txt
-python -m pytest tests -q -k "not convergence_under"   # fast unit + viva tests (~1 s)
+pip install -r requirements-dev.txt -r requirements.txt
+python -m pytest tests -q -k "not convergence_under"   # fast unit, GC, service, fault-stats tests (~10 s)
 python -m pytest tests -q -k "convergence_under"       # 10,000-case Hypothesis run (~70 s)
 python benchmarks/bench_merge.py                       # 100k-op offline merge benchmark
 python benchmarks/bench_gc.py                          # tombstone GC + metadata overhead benchmark
@@ -43,23 +46,43 @@ Every typed character is a node with a globally unique id `(lamport, replica_id)
 ```
 crdt/sequence.py          core CRDT implementation (no external CRDT deps)
 crdt/codec.py             compact binary state codec + run-length encoding
+service/app.py            replica + gateway HTTP service (metrics, JSON logs, OTel traces)
+infra/Dockerfile          service image (adds iproute2 for tc netem)
+infra/entrypoint.sh       applies tc netem delay per node, then starts the service
+infra/prometheus.yml      Prometheus scrape config for 5 replicas + gateway
+docker-compose.yml        5 replicas (region-a: 40ms±10ms, region-b: 70ms±15ms => cross-region RTT ~110ms) + gateway + Prometheus + Jaeger
+faults/loadgen.py         sticky-session HTTP load generator
+faults/campaign.py        7 fault types x 5 runs, percentiles + 95% CI
+faults/stats.py           percentile + Student-t 95% CI helpers
+faults/find_trace.py      extracts a >=3-service failure trace from Jaeger
 tests/test_sequence.py    unit tests, viva fault scenario, 10k-case property test
 tests/test_gc.py          GC, version-vector stability, codec tests + property test
+tests/test_service.py     5-node + gateway end-to-end test (real local processes)
 benchmarks/bench_merge.py 100,000 offline op merge benchmark
 benchmarks/bench_gc.py    tombstone GC + metadata overhead benchmark
 benchmarks/reference/     Yjs reference benchmark (comparison only, never imported by crdt/)
 CONTRIBUTING.md           team workflow, branching and ownership
 ```
 
+## Running the cluster (needs Docker Desktop)
+
+```bash
+docker compose up --build -d          # one command: 5 replicas + gateway + Prometheus + Jaeger
+curl http://localhost:8080/healthz
+curl -X POST http://localhost:8080/edit -H "Content-Type: application/json" -d '{"action":"append","char":"H"}'
+python faults/campaign.py --runs 5    # fault campaign -> faults/results/campaign.json
+python faults/find_trace.py           # saves a >=3-service failure trace
+```
+
+Endpoints: gateway `http://localhost:8080`, replicas `:8001`–`:8005`, Prometheus `:9090`, Jaeger UI `:16686`. Netem delays give cross-region RTT ≈ 110 ms ± 18 ms (inside the required 80–150 ms); the entrypoint falls back with a warning if `NET_ADMIN` is unavailable.
+
 ## Remaining brief requirements (roadmap)
 
-- [ ] 5+ node deployment across 2 simulated regions with 80–150 ms RTT (`tc netem`) and a real editor/API front end
+- [ ] Recorded cluster evidence from the Docker run (fault campaign JSON, failure trace, screenshots)
 - [ ] Written failure model + SLOs/error budget (p50/p99/p99.9 latency, throughput, availability, durability)
 - [ ] Back-of-envelope sizing (Little's law / M/M/c) vs measured results
 - [ ] TLA+/PlusCal model (TLC) and/or Porcupine-style linearizability check
-- [ ] Fault-injection campaign: 6 fault types × 5 runs with 95% CIs
-- [ ] Observability: Prometheus metrics, structured logs, OpenTelemetry traces (one trace across 3 services during a failure)
 - [ ] Cost report (< USD 40 total, cost per 1M requests) — local kind/k3d or free tiers
-- [ ] Yjs reference benchmark (for comparison only)
+- [ ] Report (12–20 pp IEEE), slides, 15-min talk + 10-min live demo, AI-use declaration, ethics, citations
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how teammates collaborate.
