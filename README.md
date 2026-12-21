@@ -55,6 +55,13 @@ faults/loadgen.py         sticky-session HTTP load generator
 faults/campaign.py        7 fault types x 5 runs, percentiles + 95% CI
 faults/stats.py           percentile + Student-t 95% CI helpers
 faults/find_trace.py      extracts a >=3-service failure trace from Jaeger
+scripts/local_cluster.py  run the 5-node + gateway cluster locally without Docker
+docs/failure-model.md     faults tolerated / not tolerated, durability semantics
+docs/slos.md              SLIs, SLOs, error budget (minutes), measured evidence
+docs/sizing.md            Little's law / M/M/c estimate vs measured, storage sizing
+docs/cost.md              actual spend (USD 0) and cost per 1M requests
+docs/citations.md         references (RGA, CRDTs, Lamport, Yjs, queueing, pricing)
+docs/ai-use.md            AI coding assistant declaration (prompts + parts produced)
 tests/test_sequence.py    unit tests, viva fault scenario, 10k-case property test
 tests/test_gc.py          GC, version-vector stability, codec tests + property test
 tests/test_service.py     5-node + gateway end-to-end test (real local processes)
@@ -79,10 +86,12 @@ Endpoints: gateway `http://localhost:8080`, replicas `:8001`–`:8005`, Promethe
 ## Remaining brief requirements (roadmap)
 
 - [ ] Recorded cluster evidence from the Docker run (fault campaign JSON, failure trace, screenshots)
-- [ ] Written failure model + SLOs/error budget (p50/p99/p99.9 latency, throughput, availability, durability)
-- [ ] Back-of-envelope sizing (Little's law / M/M/c) vs measured results
+- [x] Written failure model (`docs/failure-model.md`)
+- [x] SLOs + error budget in minutes (`docs/slos.md`)
+- [x] Back-of-envelope sizing (Little's law / M/M/c) vs measured (`docs/sizing.md`)
+- [x] Cost report (`docs/cost.md`): actual spend USD 0; ≈ USD 0.05–0.81 per 1M requests
+- [x] Citations (`docs/citations.md`) and AI-use declaration (`docs/ai-use.md`)
 - [ ] TLA+/PlusCal model (TLC) and/or Porcupine-style linearizability check
-- [ ] Cost report (< USD 40 total, cost per 1M requests) — local kind/k3d or free tiers
-- [ ] Report (12–20 pp IEEE), slides, 15-min talk + 10-min live demo, AI-use declaration, ethics, citations
+- [ ] Report (12–20 pp IEEE), slides, 15-min talk + 10-min live demo, ethics section
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how teammates collaborate.
