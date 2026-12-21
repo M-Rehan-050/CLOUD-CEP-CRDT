@@ -40,7 +40,7 @@ def main() -> int:
     print(f"merge into fresh node : {merge_s:.3f}s (target < {TARGET_SECONDS}s)")
     print(f"document size         : {text_bytes} bytes")
     print(f"raw op-log size       : {log_bytes} bytes ({log_bytes / text_bytes:.2f}x doc)")
-    print("  note: pre-GC metadata; tombstone GC milestone not yet implemented")
+    print("  note: raw op-log transport size; persisted post-GC state is measured in bench_gc.py")
     ok = merge_s < TARGET_SECONDS
     print("RESULT:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
