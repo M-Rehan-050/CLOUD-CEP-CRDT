@@ -264,7 +264,7 @@ The gap between our merge time and Yjs is expected: Yjs is a mature JavaScript l
 
 | Test / artifact | Cases | What it checks |
 |---|---|---|
-| `tests/test_sequence.py` unit tests | 11 tests | Insert/delete/format/undo, idempotent duplicate apply, out-of-order pending/drain, three-replica wrong-clock scenario in all 6 sync orders |
+| `tests/test_sequence.py` unit tests | 10 tests (+ property test below) | Insert/delete/format/undo, idempotent duplicate apply, out-of-order pending/drain, three-replica wrong-clock scenario in all 6 sync orders |
 | `test_convergence_under` (Hypothesis) | 10,000 generated histories | Random concurrent ops, partial merges, undo and formatting: identical snapshots across replicas |
 | `tests/test_gc.py` GC tests | 7 tests (+ 2 codec + 1 property) | Leaf collection, offline member blocking, in-flight insert dominance regression, undo-after-GC regression, formatting + concurrent edits, GC + codec roundtrip |
 | GC/codec property test (Hypothesis) | 300 generated histories | Random ops, syncs, GC, state export/import (compressed and raw): convergence and snapshot roundtrip |
