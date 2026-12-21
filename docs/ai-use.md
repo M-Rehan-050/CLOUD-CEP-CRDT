@@ -20,7 +20,7 @@ declaration; the same content must appear in the final report.
 | Part | AI involvement | Human verification |
 |---|---|---|
 | `crdt/sequence.py` — RGA core (ids, origin tree, preorder walk, tombstones, LWW marks, per-replica undo) | AI-written from the team's design decisions | Unit tests, hidden-viva scenario, 10,000-case Hypothesis convergence test |
-| `crdt/sequence.py` — version vectors, `stable()`, leaf-pruning `gc()`, `add_member`, `merge_vectors`, `export_state`/`from_state` | AI-written; GC semantics decided with the team (offline member blocks GC, leaf pruning) | `tests/test_gc.py` (8 tests + 300-case Hypothesis roundtrip), `benchmarks/bench_gc.py` |
+| `crdt/sequence.py` — version vectors, `stable()`, leaf-pruning `gc()`, `add_member`, `merge_vectors`, `export_state`/`from_state` | AI-written; GC semantics decided with the team (offline member blocks GC, leaf pruning) | `tests/test_gc.py` (10 tests incl. 300-case Hypothesis roundtrip), `benchmarks/bench_gc.py` |
 | `crdt/codec.py` — binary state codec (varint deltas, replica table, origin back-distance, RLE for sequential typing, zlib) | AI-written | Codec roundtrip tests, 300-case property test, benchmark |
 | `tests/test_sequence.py`, `tests/test_gc.py` | AI-written tests for the above | Run with pytest/Hypothesis |
 | `benchmarks/bench_merge.py`, `benchmarks/bench_gc.py` | AI-written | Run and recorded by the team |
@@ -31,6 +31,7 @@ declaration; the same content must appear in the final report.
 | `scripts/local_cluster.py` — no-Docker local cluster runner | AI-written | Used for the local measured run in `docs/sizing.md` |
 | `docs/failure-model.md`, `docs/slos.md`, `docs/sizing.md`, `docs/cost.md`, `docs/citations.md`, this file | AI-written from team decisions and measured results | Team to review before submission; measured cluster fields to be replaced with campaign JSON |
 | `spec/CRDT.tla`, `spec/CRDT.cfg`, `spec/run_tlc.*`, `spec/README.md` - PlusCal/TLA+ model of RGA ops, pending/drain, LWW delete, GC; TLC invariants and dominance counterexample | AI-written from the team's CRDT/GC design | TLC run (3.19M states, 0 errors); counterexample check without `LocalDominates`; regression tests in `tests/test_gc.py` |
+| `report/report.md`, `report/report.pdf`, `slides/slides.md`, `slides/slides.pptx` - IEEE-format report draft (12 pages) and 18-slide talk + demo script with speaker notes | AI-drafted from team design decisions and measured results | Team must review, fill the Docker campaign table, verify every number, and own the final prose/slides |
 | `README.md`, `CONTRIBUTING.md` | AI-written | Team review |
 
 **Not produced by AI**: the team's choice of topic and CRDT variant (RGA), the

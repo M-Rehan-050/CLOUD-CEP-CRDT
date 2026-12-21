@@ -74,6 +74,10 @@ spec/CRDT.tla            PlusCal/TLA+ model of RGA ops, pending/drain, GC
 spec/CRDT.cfg            TLC constants and invariants
 spec/README.md           model scope, TLC results, dominance counterexample
 spec/run_tlc.ps1|.sh     one-command TLC run (downloads tla2tools.jar if missing)
+report/report.md|.pdf    IEEE-format report draft (12 pages; Docker campaign table pending)
+report/build_report.py   ReportLab two-column IEEE-style PDF builder
+slides/slides.md|.pptx   18-slide 15-min talk + 10-min demo script and speaker notes
+slides/build_slides.py   python-pptx deck builder
 tests/test_sequence.py    unit tests, viva fault scenario, 10k-case property test
 tests/test_gc.py          GC, version-vector stability, codec tests + property test
 tests/test_service.py     5-node + gateway end-to-end test (real local processes)
@@ -104,6 +108,6 @@ Endpoints: gateway `http://localhost:8080`, replicas `:8001`–`:8005`, Promethe
 - [x] Cost report (`docs/cost.md`): actual spend USD 0; ≈ USD 0.05–0.81 per 1M requests
 - [x] Citations (`docs/citations.md`) and AI-use declaration (`docs/ai-use.md`)
 - [x] TLA+/PlusCal model (TLC) - `spec/CRDT.tla`, 0 errors; dominance condition shown necessary
-- [ ] Report (12–20 pp IEEE), slides, 15-min talk + 10-min live demo, ethics section
+- [~] Report draft (12 pp IEEE PDF, `report/report.pdf`), 18-slide deck (`slides/slides.pptx`), demo script, ethics and AI-use sections - fill Docker campaign table and have all members review before submission
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how teammates collaborate.
