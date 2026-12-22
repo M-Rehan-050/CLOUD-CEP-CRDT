@@ -1,52 +1,84 @@
-"""Find a failure trace crossing >= 3 services in Jaeger and save it as evidence.
-
-Run after the cluster is up (Jaeger UI http://localhost:16686):
-  python faults/find_trace.py
-Writes faults/results/failure_trace.json
-"""
-from __future__ import annotations
-
 import json
 import pathlib
-import sys
+import subprocess
 import urllib.request
 
 JAEGER = "http://localhost:16686"
 RESULTS = pathlib.Path(__file__).resolve().parent / "results"
 
 
-def main() -> int:
-    url = f"{JAEGER}/api/traces?service=gateway&limit=200&lookback=3600"
-    with urllib.request.urlopen(url, timeout=10) as resp:
-        data = json.loads(resp.read())
-    traces = data.get("data") or []
-    best = None
-    for trace in traces:
-        processes = trace.get("processes", {})
-        services = {p.get("serviceName") for p in processes.values()}
-        errors = sum(
-            1
-            for span in trace.get("spans", [])
-            for tag in span.get("tags", [])
-            if tag.get("key") == "error" and str(tag.get("value")).lower() == "true"
-        )
-        spans_with_error_status = sum(
-            1 for span in trace.get("spans", []) if any(t.get("key") == "otel.status_code" and t.get("value") == "ERROR" for t in span.get("tags", []))
-        )
-        error_count = errors + spans_with_error_status
-        score = (len(services), error_count, len(trace.get("spans", [])))
-        if best is None or score > best[0]:
-            best = (score, trace, sorted(s for s in services if s), error_count)
-    if best is None:
-        print("no traces found yet; generate traffic and retry")
-        return 1
-    _, trace, services, error_count = best
-    RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / "failure_trace.json"
-    out.write_text(json.dumps(trace, indent=2), encoding="utf-8")
-    print(f"trace {trace.get('traceID')}: services={services} spans={len(trace.get('spans', []))} errors={error_count}")
-    print(f"saved: {out}")
-    return 0
+def main():
+    logs = subprocess.run(
+        [
+            "docker", "compose", "logs",
+            "--no-color", "--tail", "5000", "gateway"
+        ],
+        capture_output=True,
+        text=True,
+        check=True
+    ).stdout
+
+    trace_ids = []
+
+    for line in reversed(logs.splitlines()):
+        if '"upstream_failed"' not in line:
+            continue
+
+        try:
+            event = json.loads(line[line.index("{"):])
+            trace_id = event.get("trace_id")
+
+            if trace_id and trace_id not in trace_ids:
+                trace_ids.append(trace_id)
+
+        except (ValueError, KeyError):
+            continue
+
+    print("Failure trace candidates:", len(trace_ids))
+
+    for trace_id in trace_ids[:30]:
+        try:
+            url = f"{JAEGER}/api/traces/{trace_id}"
+
+            with urllib.request.urlopen(url, timeout=10) as response:
+                data = json.loads(response.read())
+
+            for trace in data.get("data", []):
+                processes = trace.get("processes", {})
+                spans = trace.get("spans", [])
+
+                services = {
+                    processes.get(
+                        span.get("processID"), {}
+                    ).get("serviceName")
+                    for span in spans
+                }
+
+                services.discard(None)
+
+                if len(services) >= 3:
+                    RESULTS.mkdir(exist_ok=True)
+
+                    path = RESULTS / "failure_trace.json"
+
+                    path.write_text(
+                        json.dumps(trace, indent=2),
+                        encoding="utf-8"
+                    )
+
+                    print("Failure trace found:", trace_id)
+                    print("Services:", sorted(services))
+                    print("Service count:", len(services))
+                    print("Spans:", len(spans))
+                    print("Saved:", path)
+
+                    return 0
+
+        except Exception as error:
+            print("Skipping trace:", trace_id, error)
+
+    print("No qualifying failure trace found.")
+    return 1
 
 
 if __name__ == "__main__":

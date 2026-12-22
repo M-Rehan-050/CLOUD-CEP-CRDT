@@ -10,3 +10,4 @@ spec/tla2tools.jar
 spec/states/
 spec/*.old
 spec/*_TTrace_*
+.venv/
