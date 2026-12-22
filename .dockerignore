@@ -1,0 +1,17 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+.pytest_cache
+.hypothesis
+node_modules
+**/node_modules
+*.pyc
+docs
+tests
+benchmarks
+faults
+report
+slides
+spec
+scripts
