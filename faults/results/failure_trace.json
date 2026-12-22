@@ -1,0 +1,845 @@
+{
+  "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+  "spans": [
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "e20c86adf2440c90",
+      "operationName": "POST /edit",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "396b80a7ecadee67"
+        }
+      ],
+      "startTime": 1797951923003750,
+      "duration": 460828,
+      "tags": [
+        {
+          "key": "http.method",
+          "type": "string",
+          "value": "POST"
+        },
+        {
+          "key": "http.route",
+          "type": "string",
+          "value": "/edit"
+        },
+        {
+          "key": "http.status_code",
+          "type": "int64",
+          "value": 200
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "node.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "server"
+        }
+      ],
+      "logs": [],
+      "processID": "p1",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "d2f5b26c973d8323",
+      "operationName": "gossip -> http://node5:8000",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "396b80a7ecadee67"
+        }
+      ],
+      "startTime": 1797951923155797,
+      "duration": 402260,
+      "tags": [
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "ops.count",
+          "type": "int64",
+          "value": 1
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node5:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [],
+      "processID": "p1",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "396b80a7ecadee67",
+      "operationName": "proxy POST /edit",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "b25dab845fc44df1"
+        }
+      ],
+      "startTime": 1797951922937863,
+      "duration": 631538,
+      "tags": [
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node2:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "gateway"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [],
+      "processID": "p2",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "b25dab845fc44df1",
+      "operationName": "POST /edit",
+      "references": [],
+      "startTime": 1797951918972503,
+      "duration": 4597167,
+      "tags": [
+        {
+          "key": "http.method",
+          "type": "string",
+          "value": "POST"
+        },
+        {
+          "key": "http.route",
+          "type": "string",
+          "value": "/edit"
+        },
+        {
+          "key": "http.status_code",
+          "type": "int64",
+          "value": 200
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "node.name",
+          "type": "string",
+          "value": "gateway"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "gateway"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "server"
+        }
+      ],
+      "logs": [],
+      "processID": "p2",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "d1be9a22d6056608",
+      "operationName": "gossip -> http://node4:8000",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "396b80a7ecadee67"
+        }
+      ],
+      "startTime": 1797951923153941,
+      "duration": 437079,
+      "tags": [
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "ops.count",
+          "type": "int64",
+          "value": 1
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node4:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [],
+      "processID": "p1",
+      "warnings": [
+        "clock skew adjustment disabled; not applying calculated delta of -118.848717ms"
+      ]
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "df63fe2f00314848",
+      "operationName": "gossip -> http://node3:8000",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "396b80a7ecadee67"
+        }
+      ],
+      "startTime": 1797951923152843,
+      "duration": 309467,
+      "tags": [
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "ops.count",
+          "type": "int64",
+          "value": 1
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node3:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [],
+      "processID": "p1",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "b832db9315c10e72",
+      "operationName": "proxy POST /edit",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "b25dab845fc44df1"
+        }
+      ],
+      "startTime": 1797951918973707,
+      "duration": 3963960,
+      "tags": [
+        {
+          "key": "error",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "otel.status_code",
+          "type": "string",
+          "value": "ERROR"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node1:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "gateway"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [
+        {
+          "timestamp": 1797951922936714,
+          "fields": [
+            {
+              "key": "event",
+              "type": "string",
+              "value": "exception"
+            },
+            {
+              "key": "exception.escaped",
+              "type": "string",
+              "value": "False"
+            },
+            {
+              "key": "exception.message",
+              "type": "string",
+              "value": "<urlopen error [Errno -2] Name or service not known>"
+            },
+            {
+              "key": "exception.stacktrace",
+              "type": "string",
+              "value": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1357, in do_open\n    h.request(req.get_method(), req.selector, req.data, headers,\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1386, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1432, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1381, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1141, in _send_output\n    self.send(msg)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1085, in send\n    self.connect()\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1051, in connect\n    self.sock = self._create_connection(\n                ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/socket.py\", line 841, in create_connection\n    for res in getaddrinfo(host, port, 0, SOCK_STREAM):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -2] Name or service not known\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/app/service/app.py\", line 503, in _forward\n    status, data = http_request(method, peer + path, body if method == \"POST\" else None, headers=headers, timeout=self.gateway_timeout)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/service/app.py\", line 161, in http_request\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1386, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -2] Name or service not known>\n"
+            },
+            {
+              "key": "exception.type",
+              "type": "string",
+              "value": "urllib.error.URLError"
+            }
+          ]
+        }
+      ],
+      "processID": "p2",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "84ca8af850e6d5ae",
+      "operationName": "POST /gossip",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "df63fe2f00314848"
+        }
+      ],
+      "startTime": 1797951923297710,
+      "duration": 116907,
+      "tags": [
+        {
+          "key": "http.method",
+          "type": "string",
+          "value": "POST"
+        },
+        {
+          "key": "http.route",
+          "type": "string",
+          "value": "/gossip"
+        },
+        {
+          "key": "http.status_code",
+          "type": "int64",
+          "value": 200
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "node.name",
+          "type": "string",
+          "value": "node3"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node3"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "server"
+        }
+      ],
+      "logs": [],
+      "processID": "p3",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "1c1d8b492ba43247",
+      "operationName": "POST /gossip",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "d1be9a22d6056608"
+        }
+      ],
+      "startTime": 1797951923333568,
+      "duration": 151028,
+      "tags": [
+        {
+          "key": "http.method",
+          "type": "string",
+          "value": "POST"
+        },
+        {
+          "key": "http.route",
+          "type": "string",
+          "value": "/gossip"
+        },
+        {
+          "key": "http.status_code",
+          "type": "int64",
+          "value": 200
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "node.name",
+          "type": "string",
+          "value": "node4"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-b"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node4"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "server"
+        }
+      ],
+      "logs": [],
+      "processID": "p4",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "e5a6a69ae7ece471",
+      "operationName": "POST /gossip",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "d2f5b26c973d8323"
+        }
+      ],
+      "startTime": 1797951923318930,
+      "duration": 138010,
+      "tags": [
+        {
+          "key": "http.method",
+          "type": "string",
+          "value": "POST"
+        },
+        {
+          "key": "http.route",
+          "type": "string",
+          "value": "/gossip"
+        },
+        {
+          "key": "http.status_code",
+          "type": "int64",
+          "value": 200
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "node.name",
+          "type": "string",
+          "value": "node5"
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-b"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node5"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "server"
+        }
+      ],
+      "logs": [],
+      "processID": "p5",
+      "warnings": null
+    },
+    {
+      "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+      "spanID": "dd479bb2912bfe9b",
+      "operationName": "gossip -> http://node1:8000",
+      "references": [
+        {
+          "refType": "CHILD_OF",
+          "traceID": "5aa5f1b189e6bf9dc8637f2b6b59749b",
+          "spanID": "396b80a7ecadee67"
+        }
+      ],
+      "startTime": 1797951923151611,
+      "duration": 4048613,
+      "tags": [
+        {
+          "key": "error",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "key": "internal.span.format",
+          "type": "string",
+          "value": "otlp"
+        },
+        {
+          "key": "ops.count",
+          "type": "int64",
+          "value": 1
+        },
+        {
+          "key": "otel.scope.name",
+          "type": "string",
+          "value": "crdt.service"
+        },
+        {
+          "key": "otel.status_code",
+          "type": "string",
+          "value": "ERROR"
+        },
+        {
+          "key": "otel.status_description",
+          "type": "string",
+          "value": "URLError: <urlopen error [Errno -2] Name or service not known>"
+        },
+        {
+          "key": "peer",
+          "type": "string",
+          "value": "http://node1:8000"
+        },
+        {
+          "key": "service.name",
+          "type": "string",
+          "value": "node2"
+        },
+        {
+          "key": "span.kind",
+          "type": "string",
+          "value": "client"
+        }
+      ],
+      "logs": [
+        {
+          "timestamp": 1797951927200208,
+          "fields": [
+            {
+              "key": "event",
+              "type": "string",
+              "value": "exception"
+            },
+            {
+              "key": "exception.escaped",
+              "type": "string",
+              "value": "False"
+            },
+            {
+              "key": "exception.message",
+              "type": "string",
+              "value": "<urlopen error [Errno -2] Name or service not known>"
+            },
+            {
+              "key": "exception.stacktrace",
+              "type": "string",
+              "value": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1357, in do_open\n    h.request(req.get_method(), req.selector, req.data, headers,\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1386, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1432, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1381, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1141, in _send_output\n    self.send(msg)\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1085, in send\n    self.connect()\n  File \"/usr/local/lib/python3.12/http/client.py\", line 1051, in connect\n    self.sock = self._create_connection(\n                ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/socket.py\", line 841, in create_connection\n    for res in getaddrinfo(host, port, 0, SOCK_STREAM):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/socket.py\", line 978, in getaddrinfo\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -2] Name or service not known\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/trace/__init__.py\", line 634, in use_span\n    yield span\n  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/sdk/trace/__init__.py\", line 1252, in start_as_current_span\n    yield span\n  File \"/app/service/app.py\", line 291, in _send_gossip\n    status, body = http_request(\n                   ^^^^^^^^^^^^^\n  File \"/app/service/app.py\", line 161, in http_request\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 515, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 532, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1386, in http_open\n    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -2] Name or service not known>\n"
+            },
+            {
+              "key": "exception.type",
+              "type": "string",
+              "value": "urllib.error.URLError"
+            }
+          ]
+        }
+      ],
+      "processID": "p1",
+      "warnings": null
+    }
+  ],
+  "processes": {
+    "p1": {
+      "serviceName": "node2",
+      "tags": [
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.instance.id",
+          "type": "string",
+          "value": "fe0d70b3-4fed-41aa-840c-692e4347955e"
+        },
+        {
+          "key": "telemetry.sdk.language",
+          "type": "string",
+          "value": "python"
+        },
+        {
+          "key": "telemetry.sdk.name",
+          "type": "string",
+          "value": "opentelemetry"
+        },
+        {
+          "key": "telemetry.sdk.version",
+          "type": "string",
+          "value": "1.46.2"
+        }
+      ]
+    },
+    "p2": {
+      "serviceName": "gateway",
+      "tags": [
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.instance.id",
+          "type": "string",
+          "value": "340962c4-2147-4c02-bae4-baacc7557739"
+        },
+        {
+          "key": "telemetry.sdk.language",
+          "type": "string",
+          "value": "python"
+        },
+        {
+          "key": "telemetry.sdk.name",
+          "type": "string",
+          "value": "opentelemetry"
+        },
+        {
+          "key": "telemetry.sdk.version",
+          "type": "string",
+          "value": "1.46.2"
+        }
+      ]
+    },
+    "p3": {
+      "serviceName": "node3",
+      "tags": [
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-a"
+        },
+        {
+          "key": "service.instance.id",
+          "type": "string",
+          "value": "b79572bd-3fd7-493b-a767-92655334a2bc"
+        },
+        {
+          "key": "telemetry.sdk.language",
+          "type": "string",
+          "value": "python"
+        },
+        {
+          "key": "telemetry.sdk.name",
+          "type": "string",
+          "value": "opentelemetry"
+        },
+        {
+          "key": "telemetry.sdk.version",
+          "type": "string",
+          "value": "1.46.2"
+        }
+      ]
+    },
+    "p4": {
+      "serviceName": "node4",
+      "tags": [
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-b"
+        },
+        {
+          "key": "service.instance.id",
+          "type": "string",
+          "value": "510a5d5c-b667-45c1-b5ac-7d0b15c1989d"
+        },
+        {
+          "key": "telemetry.sdk.language",
+          "type": "string",
+          "value": "python"
+        },
+        {
+          "key": "telemetry.sdk.name",
+          "type": "string",
+          "value": "opentelemetry"
+        },
+        {
+          "key": "telemetry.sdk.version",
+          "type": "string",
+          "value": "1.46.2"
+        }
+      ]
+    },
+    "p5": {
+      "serviceName": "node5",
+      "tags": [
+        {
+          "key": "region",
+          "type": "string",
+          "value": "region-b"
+        },
+        {
+          "key": "service.instance.id",
+          "type": "string",
+          "value": "ae5caf21-88e0-412f-b0fd-4d8c4fe3dfbb"
+        },
+        {
+          "key": "telemetry.sdk.language",
+          "type": "string",
+          "value": "python"
+        },
+        {
+          "key": "telemetry.sdk.name",
+          "type": "string",
+          "value": "opentelemetry"
+        },
+        {
+          "key": "telemetry.sdk.version",
+          "type": "string",
+          "value": "1.46.2"
+        }
+      ]
+    }
+  },
+  "warnings": null
+}

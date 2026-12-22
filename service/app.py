@@ -21,7 +21,7 @@ import threading
 import time
 import urllib.request
 import uuid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -145,7 +145,18 @@ def http_request(
     if body is not None:
         data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body).encode()
     if headers:
-        hdrs.update(headers)
+        allowed_headers = {
+            "traceparent",
+            "tracestate",
+            "x-session-id",
+            "x-instance-id",
+        }
+
+        hdrs.update({
+            key: value
+            for key, value in headers.items()
+            if key.lower() in allowed_headers
+        })
     req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.status, resp.read()
@@ -202,7 +213,7 @@ class Node:
     # ------------------------------------------------------------- lifecycle
     def start(self) -> None:
         if self.role == "replica":
-            self._pool = ThreadPoolExecutor(max_workers=max(1, min(8, len(self.peers))))
+            self._pool = ThreadPoolExecutor(max_workers=max(4, min(32, len(self.peers) * 4)))
             threading.Thread(target=self._gossip_loop, daemon=True).start()
 
     def stop(self) -> None:
@@ -313,17 +324,29 @@ class Node:
             if self._send_gossip(peer, ops, self._vectors_snapshot(), None):
                 self._advance_sent(peer, start, len(ops))
 
-    def broadcast(self, start: int, ops: list[dict[str, Any]], carrier: dict[str, str]) -> None:
-        """Inline push of fresh ops to all peers (keeps edits within one trace)."""
+    def broadcast(self, start, ops, carrier):
+        """Respond after the first successful peer acknowledgement."""
         if not ops or not self.peers or self._pool is None:
             return
+
         vectors = self._vectors_snapshot()
 
-        def work(peer: str) -> None:
-            if self._send_gossip(peer, ops, vectors, carrier):
+        def work(peer):
+            success = self._send_gossip(
+                peer, ops, vectors, carrier
+            )
+            if success:
                 self._advance_sent(peer, start, len(ops))
+            return success
 
-        list(self._pool.map(work, self.peers))
+        futures = [
+            self._pool.submit(work, peer)
+            for peer in self.peers
+        ]
+
+        for future in as_completed(futures):
+            if future.result():
+                return
 
     # --------------------------------------------------------------- metrics
     def _update_gauges(self) -> None:

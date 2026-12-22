@@ -72,10 +72,27 @@ def fault_node_pause() -> tuple:
 
 def fault_network_partition() -> tuple:
     net = network_name(NODE4)
-    return (
-        lambda: docker("network", "disconnect", net, NODE4),
-        lambda: docker("network", "connect", net, NODE4),
-    )
+
+    def inject() -> None:
+        docker("network", "disconnect", net, NODE4)
+
+    def recover() -> None:
+        # Restore network connectivity and service DNS alias.
+        docker(
+            "network", "connect",
+            "--alias", "node4", net, NODE4
+        )
+
+        # Restore the original Region B network delay.
+        docker(
+            "exec", NODE4,
+            "tc", "qdisc", "replace",
+            "dev", "eth0", "root", "netem",
+            "delay", "70ms", "15ms",
+            "distribution", "normal"
+        )
+
+    return inject, recover
 
 
 def fault_packet_loss() -> tuple:

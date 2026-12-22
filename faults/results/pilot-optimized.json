@@ -1,0 +1,130 @@
+{
+  "config": {
+    "runs": 1,
+    "rate": 10.0,
+    "concurrency": 5,
+    "warmup": 4.0,
+    "fault_duration": 8.0,
+    "recover": 20.0,
+    "faults": "node_kill,network_partition",
+    "out": "faults/results/pilot-optimized.json"
+  },
+  "results": {
+    "node_kill": {
+      "runs": [
+        {
+          "fault": "node_kill",
+          "fault_window": {
+            "requests": 11,
+            "errors": 0,
+            "error_rate": 0.0,
+            "rps": 1.375,
+            "p50_ms": 739.6645999979228,
+            "p99_ms": 4155.698399998073,
+            "p999_ms": 4155.698399998073
+          },
+          "overall": {
+            "requests": 247,
+            "errors": 0,
+            "error_rate": 0.0,
+            "rps": 7.1770566479825515,
+            "p50_ms": 427.8000999984215,
+            "p99_ms": 4109.207800000149,
+            "p999_ms": 4155.698399998073
+          },
+          "inject_duration_s": 8.303203600000415
+        }
+      ],
+      "aggregate_95ci": {
+        "p50_ms": {
+          "mean": 739.6645999979228,
+          "ci95": NaN,
+          "n": 1
+        },
+        "p99_ms": {
+          "mean": 4155.698399998073,
+          "ci95": NaN,
+          "n": 1
+        },
+        "p999_ms": {
+          "mean": 4155.698399998073,
+          "ci95": NaN,
+          "n": 1
+        },
+        "error_rate": {
+          "mean": 0.0,
+          "ci95": NaN,
+          "n": 1
+        },
+        "rps": {
+          "mean": 1.375,
+          "ci95": NaN,
+          "n": 1
+        },
+        "requests": {
+          "mean": 11.0,
+          "ci95": NaN,
+          "n": 1
+        }
+      }
+    },
+    "network_partition": {
+      "runs": [
+        {
+          "fault": "network_partition",
+          "fault_window": {
+            "requests": 8,
+            "errors": 2,
+            "error_rate": 0.25,
+            "rps": 1.0,
+            "p50_ms": 882.7518000034615,
+            "p99_ms": 4143.085700001393,
+            "p999_ms": 4143.085700001393
+          },
+          "overall": {
+            "requests": 261,
+            "errors": 2,
+            "error_rate": 0.007662835249042145,
+            "rps": 7.591334883884721,
+            "p50_ms": 443.8635000042268,
+            "p99_ms": 4143.085700001393,
+            "p999_ms": 4463.455000004615
+          },
+          "inject_duration_s": 8.216626500005077
+        }
+      ],
+      "aggregate_95ci": {
+        "p50_ms": {
+          "mean": 882.7518000034615,
+          "ci95": NaN,
+          "n": 1
+        },
+        "p99_ms": {
+          "mean": 4143.085700001393,
+          "ci95": NaN,
+          "n": 1
+        },
+        "p999_ms": {
+          "mean": 4143.085700001393,
+          "ci95": NaN,
+          "n": 1
+        },
+        "error_rate": {
+          "mean": 0.25,
+          "ci95": NaN,
+          "n": 1
+        },
+        "rps": {
+          "mean": 1.0,
+          "ci95": NaN,
+          "n": 1
+        },
+        "requests": {
+          "mean": 8.0,
+          "ci95": NaN,
+          "n": 1
+        }
+      }
+    }
+  }
+}
