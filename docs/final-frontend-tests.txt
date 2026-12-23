@@ -1,0 +1,38 @@
+﻿[32mΓ£ö Reject unsafe operation clocks [90m(2.3786ms)[39m[39m
+[32mΓ£ö Reject zero and fractional clocks [90m(0.5261ms)[39m[39m
+[32mΓ£ö Invalid batch is rejected before mutation [90m(0.5096ms)[39m[39m
+[32mΓ£ö Prevent local clock exhaustion [90m(0.9516ms)[39m[39m
+[32mΓ£ö Undo history survives clock exhaustion [90m(2.145ms)[39m[39m
+[32mΓ£ö Local insertion [90m(2.0889ms)[39m[39m
+[32mΓ£ö Concurrent offline editing [90m(1.8605ms)[39m[39m
+[32mΓ£ö Out-of-order and duplicate operations [90m(0.3442ms)[39m[39m
+[32mΓ£ö Deletion synchronization [90m(1.4532ms)[39m[39m
+[32mΓ£ö Formatting synchronization [90m(2.3583ms)[39m[39m
+[32mΓ£ö Three replicas converge after offline edits [90m(0.8384ms)[39m[39m
+[32mΓ£ö Orphan insertion becomes visible when its parent arrives [90m(1.8188ms)[39m[39m
+[32mΓ£ö Formatting received before its target is retained [90m(1.902ms)[39m[39m
+[32mΓ£ö Confirmed operation is not uploaded repeatedly [90m(9.8987ms)[39m[39m
+[32mΓ£ö Fully synchronized document sends no operations [90m(0.3602ms)[39m[39m
+[32mΓ£ö Replica failover schedules missing operations [90m(0.5817ms)[39m[39m
+[32mΓ£ö Edits created during synchronization remain pending [90m(0.2705ms)[39m[39m
+[32mΓ£ö Received remote operations are confirmed [90m(0.9987ms)[39m[39m
+[32mΓ£ö IndexedDB retries after a failed open [90m(7.3665ms)[39m[39m
+[32mΓ£ö Successful synchronization response [90m(135.7822ms)[39m[39m
+[32mΓ£ö Invalid synchronization response is rejected [90m(1.3753ms)[39m[39m
+[32mΓ£ö HTTP errors are handled correctly [90m(1.0098ms)[39m[39m
+[32mΓ£ö Caller cancellation aborts synchronization [90m(0.8413ms)[39m[39m
+[32mΓ£ö Undo local insertion [90m(4.5299ms)[39m[39m
+[32mΓ£ö Undo local deletion [90m(1.1346ms)[39m[39m
+[32mΓ£ö Undo rich-text formatting [90m(1.2121ms)[39m[39m
+[32mΓ£ö Undo preserves another user's insertion [90m(2.9635ms)[39m[39m
+[32mΓ£ö Undo preserves a remote winning format [90m(0.678ms)[39m[39m
+[32mΓ£ö Undo grouped text replacement [90m(0.9181ms)[39m[39m
+[32mΓ£ö Undo history survives replica restoration [90m(7.132ms)[39m[39m
+[34mΓä╣ tests 30[39m
+[34mΓä╣ suites 0[39m
+[34mΓä╣ pass 30[39m
+[34mΓä╣ fail 0[39m
+[34mΓä╣ cancelled 0[39m
+[34mΓä╣ skipped 0[39m
+[34mΓä╣ todo 0[39m
+[34mΓä╣ duration_ms 597.3998[39m

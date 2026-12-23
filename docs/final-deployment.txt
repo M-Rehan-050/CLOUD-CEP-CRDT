@@ -1,0 +1,10 @@
+﻿NAME                 IMAGE                             COMMAND                  SERVICE      CREATED             STATUS             PORTS
+crdt-gateway         cloud-cep-crdt-gateway            "/entrypoint.sh"         gateway      About an hour ago   Up About an hour   0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
+crdt-jaeger          jaegertracing/all-in-one:1.62.0   "/go/bin/all-in-one-ΓÇª"   jaeger       6 hours ago         Up 2 hours         0.0.0.0:4318->4318/tcp, [::]:4318->4318/tcp, 0.0.0.0:16686->16686/tcp, [::]:16686->16686/tcp
+crdt-node1           cloud-cep-crdt-node1              "/entrypoint.sh"         node1        2 hours ago         Up About an hour   0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp
+crdt-node2           cloud-cep-crdt-node2              "/entrypoint.sh"         node2        2 hours ago         Up 2 hours         0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp
+crdt-node3           cloud-cep-crdt-node3              "/entrypoint.sh"         node3        2 hours ago         Up 2 hours         0.0.0.0:8003->8000/tcp, [::]:8003->8000/tcp
+crdt-node4           cloud-cep-crdt-node4              "/entrypoint.sh"         node4        2 hours ago         Up 2 hours         0.0.0.0:8004->8000/tcp, [::]:8004->8000/tcp
+crdt-node5           cloud-cep-crdt-node5              "/entrypoint.sh"         node5        2 hours ago         Up About an hour   0.0.0.0:8005->8000/tcp, [::]:8005->8000/tcp
+crdt-prometheus      prom/prometheus:v2.54.1           "/bin/prometheus --cΓÇª"   prometheus   6 hours ago         Up 2 hours         0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+syncwrite-frontend   cloud-cep-crdt-frontend           "/docker-entrypoint.ΓÇª"   frontend     48 minutes ago      Up 46 minutes      127.0.0.1:8088->80/tcp

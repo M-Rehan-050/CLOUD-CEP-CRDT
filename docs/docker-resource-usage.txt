@@ -1,0 +1,10 @@
+﻿CONTAINER ID   NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+539096205e6c   syncwrite-frontend   0.07%     3.523MiB / 2.843GiB   0.12%     49.7MB / 49.8MB   0B / 0B          3
+4a9e6625f283   crdt-gateway         0.56%     33.61MiB / 2.843GiB   1.15%     400MB / 407MB     12.3kB / 0B      4
+91087205535e   crdt-node3           0.30%     36.14MiB / 2.843GiB   1.24%     29.6MB / 74.4MB   6.57MB / 233kB   4
+cd7164e05e95   crdt-node5           1.07%     30.75MiB / 2.843GiB   1.06%     82MB / 111MB      0B / 0B          4
+acd25b75de9f   crdt-node2           1.38%     32.13MiB / 2.843GiB   1.10%     120MB / 175MB     0B / 233kB       8
+c6ada9d02ade   crdt-node1           0.29%     30.32MiB / 2.843GiB   1.04%     4.93MB / 35.8MB   28.7kB / 0B      5
+8109480941c6   crdt-node4           0.24%     49.38MiB / 2.843GiB   1.70%     5.06MB / 47.1MB   26.4MB / 233kB   4
+2976b21a72c7   crdt-prometheus      0.57%     78.19MiB / 2.843GiB   2.69%     239MB / 19.6MB    133MB / 28.7MB   10
+eb2388b338d5   crdt-jaeger          0.01%     105.3MiB / 2.843GiB   3.62%     11.6MB / 1.89MB   53.7MB / 0B      8

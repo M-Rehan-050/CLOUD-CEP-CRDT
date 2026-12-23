@@ -1,0 +1,62 @@
+﻿{
+    "ok":  true,
+    "gateway":  "gateway",
+    "total":  5,
+    "available":  5,
+    "uniqueTextStates":  1,
+    "uniqueRichStates":  1,
+    "converged":  true,
+    "nodes":  [
+                  {
+                      "node":  "node1",
+                      "region":  "region-a",
+                      "available":  true,
+                      "chars":  121,
+                      "operations":  645,
+                      "latencyMs":  73.13,
+                      "textHash":  "3263ac57c3b56ca42d8599fe0bc22d26cb3eaa7517d9d75622522412fe11ac58",
+                      "runsHash":  "0b199ae7652c6bbe4cad3836ea81315b1cfaa8b51c35ce46ef3fee780f418764"
+                  },
+                  {
+                      "node":  "node2",
+                      "region":  "region-a",
+                      "available":  true,
+                      "chars":  121,
+                      "operations":  645,
+                      "latencyMs":  104.74,
+                      "textHash":  "3263ac57c3b56ca42d8599fe0bc22d26cb3eaa7517d9d75622522412fe11ac58",
+                      "runsHash":  "0b199ae7652c6bbe4cad3836ea81315b1cfaa8b51c35ce46ef3fee780f418764"
+                  },
+                  {
+                      "node":  "node3",
+                      "region":  "region-a",
+                      "available":  true,
+                      "chars":  121,
+                      "operations":  645,
+                      "latencyMs":  99.25,
+                      "textHash":  "3263ac57c3b56ca42d8599fe0bc22d26cb3eaa7517d9d75622522412fe11ac58",
+                      "runsHash":  "0b199ae7652c6bbe4cad3836ea81315b1cfaa8b51c35ce46ef3fee780f418764"
+                  },
+                  {
+                      "node":  "node4",
+                      "region":  "region-b",
+                      "available":  true,
+                      "chars":  121,
+                      "operations":  645,
+                      "latencyMs":  159.33,
+                      "textHash":  "3263ac57c3b56ca42d8599fe0bc22d26cb3eaa7517d9d75622522412fe11ac58",
+                      "runsHash":  "0b199ae7652c6bbe4cad3836ea81315b1cfaa8b51c35ce46ef3fee780f418764"
+                  },
+                  {
+                      "node":  "node5",
+                      "region":  "region-b",
+                      "available":  true,
+                      "chars":  121,
+                      "operations":  645,
+                      "latencyMs":  148.25,
+                      "textHash":  "3263ac57c3b56ca42d8599fe0bc22d26cb3eaa7517d9d75622522412fe11ac58",
+                      "runsHash":  "0b199ae7652c6bbe4cad3836ea81315b1cfaa8b51c35ce46ef3fee780f418764"
+                  }
+              ],
+    "checkedAt":  "2026-12-22T19:09:57.732308+00:00"
+}
