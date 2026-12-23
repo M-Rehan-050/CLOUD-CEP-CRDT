@@ -35,7 +35,7 @@ services:
       REGION: region-a
       NETEM_DELAY: "40ms 10ms distribution normal"
       PEERS: http://node2:8000,http://node3:8000,http://node4:8000,http://node5:8000
-    ports: ["8001:8000"]
+    ports: ["127.0.0.1:8001:8000"]
 
   node2:
     <<: *node-base
@@ -47,7 +47,7 @@ services:
       REGION: region-a
       NETEM_DELAY: "40ms 10ms distribution normal"
       PEERS: http://node1:8000,http://node3:8000,http://node4:8000,http://node5:8000
-    ports: ["8002:8000"]
+    ports: ["127.0.0.1:8002:8000"]
 
   node3:
     <<: *node-base
@@ -59,7 +59,7 @@ services:
       REGION: region-a
       NETEM_DELAY: "40ms 10ms distribution normal"
       PEERS: http://node1:8000,http://node2:8000,http://node4:8000,http://node5:8000
-    ports: ["8003:8000"]
+    ports: ["127.0.0.1:8003:8000"]
 
   node4:
     <<: *node-base
@@ -71,7 +71,7 @@ services:
       REGION: region-b
       NETEM_DELAY: "70ms 15ms distribution normal"
       PEERS: http://node1:8000,http://node2:8000,http://node3:8000,http://node5:8000
-    ports: ["8004:8000"]
+    ports: ["127.0.0.1:8004:8000"]
 
   node5:
     <<: *node-base
@@ -83,7 +83,7 @@ services:
       REGION: region-b
       NETEM_DELAY: "70ms 15ms distribution normal"
       PEERS: http://node1:8000,http://node2:8000,http://node3:8000,http://node4:8000
-    ports: ["8005:8000"]
+    ports: ["127.0.0.1:8005:8000"]
 
   gateway:
     build:
@@ -99,7 +99,7 @@ services:
       GATEWAY_TIMEOUT: "5.0"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
       PEERS: http://node1:8000,http://node2:8000,http://node3:8000,http://node4:8000,http://node5:8000
-    ports: ["8080:8000"]
+    ports: ["127.0.0.1:8080:8000"]
     depends_on:
       - jaeger
 
@@ -109,7 +109,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    ports: ["9090:9090"]
+    ports: ["127.0.0.1:9090:9090"]
 
   jaeger:
     image: jaegertracing/all-in-one:1.62.0
@@ -118,5 +118,5 @@ services:
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
     ports:
-      - "16686:16686"
-      - "4318:4318"
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"

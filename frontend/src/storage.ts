@@ -22,7 +22,9 @@ function openDatabase(): Promise<IDBDatabase> {
     return databasePromise;
   }
 
-  databasePromise = new Promise((resolve, reject) => {
+  let abandoned = false;
+
+  const attempt = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(
       DATABASE_NAME,
       DATABASE_VERSION
@@ -37,21 +39,59 @@ function openDatabase(): Promise<IDBDatabase> {
     };
 
     request.onsuccess = () => {
-      resolve(request.result);
+      const db = request.result;
+
+      if (abandoned) {
+        db.close();
+        return;
+      }
+
+      db.onversionchange = () => {
+        db.close();
+
+        if (databasePromise === attempt) {
+          databasePromise = undefined;
+        }
+      };
+
+      db.onclose = () => {
+        if (databasePromise === attempt) {
+          databasePromise = undefined;
+        }
+      };
+
+      resolve(db);
     };
 
     request.onerror = () => {
-      reject(request.error);
+      abandoned = true;
+
+      reject(
+        request.error ||
+        new Error("IndexedDB open failed")
+      );
     };
 
     request.onblocked = () => {
+      abandoned = true;
+
       reject(
         new Error("IndexedDB upgrade is blocked")
       );
     };
   });
 
-  return databasePromise;
+  databasePromise = attempt;
+
+  // Allow later operations to retry after a failed open.
+
+  void attempt.catch(() => {
+    if (databasePromise === attempt) {
+      databasePromise = undefined;
+    }
+  });
+
+  return attempt;
 }
 
 export async function loadDocument():

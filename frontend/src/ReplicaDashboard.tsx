@@ -26,7 +26,18 @@ interface DashboardProps {
   enabled: boolean;
 }
 
-export default function ReplicaDashboard({
+export default function ReplicaDashboard(
+  props: DashboardProps
+) {
+  return (
+    <ReplicaDashboardSession
+      key={String(props.enabled)}
+      {...props}
+    />
+  );
+}
+
+function ReplicaDashboardSession({
   enabled,
 }: DashboardProps) {
 
@@ -46,16 +57,34 @@ export default function ReplicaDashboard({
 
     async function refreshCluster() {
 
+      const requestController = new AbortController();
+
+      const cancelRequest = () => {
+        requestController.abort();
+      };
+
+      if (controller.signal.aborted) {
+        requestController.abort();
+      } else {
+        controller.signal.addEventListener(
+          "abort",
+          cancelRequest,
+          { once: true }
+        );
+      }
+
+      const timeout = window.setTimeout(
+        cancelRequest,
+        8000
+      );
+
       try {
         const response = await fetch(
           "/api/cluster",
           {
             cache: "no-store",
 
-            signal: AbortSignal.any([
-              controller.signal,
-              AbortSignal.timeout(8000),
-            ]),
+            signal: requestController.signal,
           }
         );
 
@@ -91,6 +120,13 @@ export default function ReplicaDashboard({
         }
 
       } finally {
+
+        window.clearTimeout(timeout);
+
+        controller.signal.removeEventListener(
+          "abort",
+          cancelRequest
+        );
 
         if (!stopped) {
           timer = window.setTimeout(

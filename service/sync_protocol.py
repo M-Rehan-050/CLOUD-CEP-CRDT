@@ -4,7 +4,8 @@ import json
 import re
 
 MAX_OPERATIONS = 200_000
-MAX_CLOCK = 9_007_199_254_740_991
+MAX_CLOCK = 1_000_000_000_000
+MAX_CLOCK_ADVANCE = 200_000
 
 REPLICA_PATTERN = re.compile(
     r"^[A-Za-z0-9_-]{1,128}$"
@@ -167,8 +168,19 @@ def check_conflicts(existing, incoming):
         for op in existing
     }
 
+    current_clock = max(
+        (key[0] for key in known),
+        default=0,
+    )
+
     for op in incoming:
         key = tuple(op["id"])
+
+        if key not in known:
+            if key[0] > current_clock + MAX_CLOCK_ADVANCE:
+                raise ValueError(
+                    "Lamport clock advance exceeds limit"
+                )
 
         encoded = json.dumps(
             op,
@@ -179,3 +191,60 @@ def check_conflicts(existing, incoming):
             raise ValueError(
                 f"Conflicting operation ID: {key}"
             )
+
+def decode_sync_exchange(body):
+    """Decode operations and optional client ID inventory."""
+
+    request = json.loads(body or b"{}")
+
+    if not isinstance(request, dict):
+        raise ValueError("Invalid synchronization request")
+
+    operations = validate_operations(
+        request.get("operations")
+    )
+
+    if "known_ids" not in request:
+        # Preserve compatibility with legacy clients.
+        return operations, None
+
+    inventory = request["known_ids"]
+
+    if not isinstance(inventory, list):
+        raise ValueError("known_ids must be an array")
+
+    if len(inventory) > MAX_OPERATIONS:
+        raise ValueError("Client inventory is too large")
+
+    known_ids = {
+        tuple(validate_id(item))
+        for item in inventory
+    }
+
+    return operations, known_ids
+
+
+def select_sync_delta(server_operations, client_known_ids):
+    """Return unseen server operations and missing client IDs."""
+
+    operations = list(server_operations)
+
+    if client_known_ids is None:
+        return operations, []
+
+    server_ids = {
+        tuple(op["id"])
+        for op in operations
+    }
+
+    outgoing = [
+        op for op in operations
+        if tuple(op["id"]) not in client_known_ids
+    ]
+
+    missing_ids = [
+        list(item)
+        for item in sorted(client_known_ids - server_ids)
+    ]
+
+    return outgoing, missing_ids

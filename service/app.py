@@ -50,6 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from crdt.sequence import Replica  # noqa: E402
 from service.sync_protocol import (  # noqa: E402
     decode_sync_request,
+    decode_sync_exchange,
+    select_sync_delta,
+    validate_operations,
     check_conflicts,
 )
 
@@ -663,7 +666,7 @@ class Node:
         """Merge browser operations and return known operations."""
 
         try:
-            incoming = decode_sync_request(body)
+            incoming, known_ids = decode_sync_exchange(body)
 
             with self.lock:
                 rep = self.replica
@@ -680,7 +683,10 @@ class Node:
 
                 new_ops = list(rep.log[start:])
 
-                known_ops = list(rep.log)
+                known_ops, missing_ids = select_sync_delta(
+                    rep.log,
+                    known_ids,
+                )
 
                 text = rep.text()
 
@@ -713,6 +719,7 @@ class Node:
                 "received": len(incoming),
                 "applied": len(new_ops),
                 "operations": known_ops,
+                "missing_ids": missing_ids,
                 "text": text,
                 "runs": runs,
             },
@@ -760,8 +767,28 @@ class Node:
             msg = json.loads(body or b"{}")
         except json.JSONDecodeError as exc:
             raise HTTPError(400, f"invalid json: {exc}") from exc
+        if not isinstance(msg, dict):
+            raise HTTPError(400, "Invalid gossip message")
+
+        editor_mode = os.environ.get("EDITOR_SYNC") == "1"
+
         ops = msg.get("ops") or []
+
+        if editor_mode:
+            try:
+                ops = validate_operations(
+                    msg.get("ops", [])
+                )
+            except (ValueError, TypeError, KeyError) as exc:
+                raise HTTPError(
+                    400,
+                    f"Invalid gossip operations: {exc}",
+                ) from exc
+
         vectors = msg.get("vectors") or {}
+
+        if not isinstance(vectors, dict):
+            raise HTTPError(400, "Invalid gossip vectors")
         sender = msg.get("from")
         resync = False
         instance = carrier.get("x-instance-id")
@@ -776,6 +803,18 @@ class Node:
             log_event("info", "peer_restarted", sender=sender)
         applied = 0
         with self.lock:
+            if editor_mode:
+                try:
+                    check_conflicts(
+                        self.replica.log,
+                        ops,
+                    )
+                except (ValueError, TypeError, KeyError) as exc:
+                    raise HTTPError(
+                        400,
+                        f"Gossip validation failed: {exc}",
+                    ) from exc
+
             for op in ops:
                 before = len(self.replica.log)
                 self.replica.apply(op)

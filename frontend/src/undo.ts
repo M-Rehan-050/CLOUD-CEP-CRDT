@@ -1,3 +1,4 @@
+import { MAX_CLOCK } from "./crdt.ts";
 import type {
   BrowserCRDT,
   Operation,
@@ -207,7 +208,21 @@ export class UndoHistory {
       0
     );
 
+    if (
+      !Number.isSafeInteger(clock) ||
+      group.length > MAX_CLOCK - clock
+    ) {
+      // Preserve undo history if there is insufficient clock capacity.
+      this.groups.push(group);
+
+      throw new Error("Insufficient CRDT clock capacity for undo");
+    }
+
     function nextId(): Id {
+      if (clock >= MAX_CLOCK) {
+        throw new Error("CRDT clock limit reached");
+      }
+
       clock++;
 
       return [clock, crdt.replicaId];

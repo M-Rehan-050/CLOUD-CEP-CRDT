@@ -166,9 +166,11 @@ self.addEventListener("fetch", (event) => {
 
   if (
     request.mode === "navigate" &&
+    url.pathname !== "/sw.js" &&
     (
       url.pathname === "/" ||
-      url.pathname === "/index.html"
+      url.pathname === "/index.html" ||
+      !ASSETS.includes(url.pathname)
     )
   ) {
     event.respondWith(

@@ -45,6 +45,8 @@ function compare(a: Id, b: Id): number {
     (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)
 }
 
+export const MAX_CLOCK = 1_000_000_000_000;
+
 export class BrowserCRDT {
   private clock = 0
   private operations = new Map<string, Operation>()
@@ -56,11 +58,32 @@ export class BrowserCRDT {
   }
 
   private nextId(): Id {
+    if (
+      !Number.isSafeInteger(this.clock) ||
+      this.clock >= MAX_CLOCK
+    ) {
+      throw new Error("CRDT clock limit reached")
+    }
+
     this.clock += 1
     return [this.clock, this.replicaId]
   }
 
   merge(ops: Operation[]): void {
+    // Validate all timestamps before mutating the replica.
+
+    for (const op of ops) {
+      const clock = op.id[0]
+
+      if (
+        !Number.isSafeInteger(clock) ||
+        clock < 1 ||
+        clock > MAX_CLOCK
+      ) {
+        throw new Error("Invalid CRDT operation clock")
+      }
+    }
+
     for (const op of ops) {
       const id = key(op.id)
 

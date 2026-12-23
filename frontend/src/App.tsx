@@ -13,7 +13,11 @@ import { UndoHistory } from "./undo";
 import { saveDocument } from "./storage";
 import type { StoredDocument } from "./storage";
 
-import { exchangeOperations } from "./sync";
+import {
+  exchangeOperations,
+  planExchange,
+  confirmedAfterExchange,
+} from "./sync";
 import ReplicaDashboard from "./ReplicaDashboard";
 import "./App.css";
 
@@ -67,9 +71,16 @@ function App({ initialDocument }: AppProps) {
   // DOCUMENT STATE
   // =======================================
 
-  const [title, setTitle] = useState(
+  const [title, setTitleState] = useState(
     initialDocument.title
   );
+
+  const titleRef = useRef(initialDocument.title);
+
+  const setTitle = useCallback((nextTitle: string) => {
+    titleRef.current = nextTitle;
+    setTitleState(nextTitle);
+  }, []);
 
   const [view, setView] = useState<DocumentView>(
     () => ({
@@ -103,8 +114,8 @@ function App({ initialDocument }: AppProps) {
 
   const [syncRegion, setSyncRegion] = useState("-");
 
-  const [acknowledged, setAcknowledged] =
-    useState(0);
+  const [confirmedIds, setConfirmedIds] =
+    useState<Set<string>>(() => new Set());
 
   const [lastSync, setLastSync] = useState(
     "Not synchronized yet"
@@ -172,8 +183,8 @@ function App({ initialDocument }: AppProps) {
 
     setUndoDepth(history.depth);
 
-    persistDocument(title);
-  }, [crdt, history, persistDocument, title]);
+    persistDocument(titleRef.current);
+  }, [crdt, history, persistDocument]);
 
   // =======================================
   // CRDT TEXT EDITING
@@ -187,14 +198,22 @@ function App({ initialDocument }: AppProps) {
 
     const controller = new AbortController();
 
+    let confirmed = new Set<string>();
+
     async function synchronize() {
       try {
-        const outgoing = crdt.getOps();
+        const snapshot = crdt.getOps();
+
+        const plan = planExchange(
+          snapshot,
+          confirmed
+        );
 
         const result = await exchangeOperations(
           crdt.replicaId,
-          outgoing,
-          controller.signal
+          plan.outgoing,
+          controller.signal,
+          plan.knownIds
         );
 
         if (stopped) return;
@@ -210,9 +229,12 @@ function App({ initialDocument }: AppProps) {
           refreshDocument();
         }
 
-        setAcknowledged(
-          result.operations.length
+        confirmed = confirmedAfterExchange(
+          snapshot,
+          result
         );
+
+        setConfirmedIds(confirmed);
 
         setSyncNode(result.node);
 
@@ -480,10 +502,11 @@ function App({ initialDocument }: AppProps) {
 
   const characters = Array.from(view.text).length;
 
-  const pendingOps = Math.max(
-    0,
-    view.operations - acknowledged
-  );
+  const pendingOps = crdt.getOps().filter(
+    op => !confirmedIds.has(
+      JSON.stringify(op.id)
+    )
+  ).length;
 
   const connected =
     syncEnabled && syncState === "Connected";
