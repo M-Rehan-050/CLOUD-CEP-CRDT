@@ -105,3 +105,25 @@ benchmark scaffolding, under the direct instruction and review of the team. The
 team is responsible for the correctness, originality and integrity of the
 submitted work. This declaration is intended to be appended (as required) to the
 final report.
+
+## SyncWrite Collaborative Editor
+
+Run the complete application:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.editor.yml up -d --build
+
+## Step 3 — Update the AI-use declaration
+
+```powershell
+@'
+
+## Frontend and Browser Integration
+
+AI assistance was used to implement and troubleshoot
+the React frontend, browser CRDT, undo engine,
+IndexedDB persistence, service worker, synchronization
+API, monitoring dashboard, and Docker deployment.
+
+Muhammad Rehan performed the implementation and
+verification experiments on the development computer.

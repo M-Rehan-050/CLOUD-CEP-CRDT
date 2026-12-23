@@ -48,6 +48,10 @@ from opentelemetry.trace import SpanKind, Status, StatusCode
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from crdt.sequence import Replica  # noqa: E402
+from service.sync_protocol import (  # noqa: E402
+    decode_sync_request,
+    check_conflicts,
+)
 
 SERVICE_NAME = "crdt"
 PROPAGATOR = TraceContextTextMapPropagator()
@@ -228,7 +232,10 @@ class Node:
             self._push_pending()
 
     def _catch_up(self) -> None:
-        """On restart, restore the latest state snapshot from the most up-to-date peer."""
+        """On restart, recover replica state from peers."""
+        if os.environ.get("EDITOR_SYNC") == "1":
+            self._catch_up_editor()
+            return
         deadline = time.monotonic() + float(os.environ.get("CATCHUP_SECONDS", "15"))
         while time.monotonic() < deadline and not self._stop.is_set():
             best: tuple[int, str] | None = None
@@ -363,6 +370,74 @@ class Node:
         return status, json.dumps(payload).encode(), "application/json"
 
     def dispatch(self, method: str, route: str, body: bytes, carrier: dict[str, str]) -> tuple[int, bytes, str]:
+
+        editor_mode = (
+            os.environ.get("EDITOR_SYNC") == "1"
+        )
+
+        if editor_mode:
+
+            if method == "GET" and route == "/cluster":
+                if self.role == "gateway":
+                    return self._cluster_status()
+
+                raise HTTPError(
+                    404,
+                    "Cluster status is gateway-only",
+                )
+
+            if method == "GET" and route == "/operations":
+                if self.role != "replica":
+                    raise HTTPError(
+                        404,
+                        "Operations endpoint is replica-only",
+                    )
+
+                with self.lock:
+                    return self._json(
+                        200,
+                        {
+                            "operations": list(
+                                self.replica.log
+                            )
+                        },
+                    )
+
+            if method == "POST" and route == "/sync":
+
+                if self.role == "replica":
+                    return self._handle_sync(
+                        body,
+                        carrier,
+                    )
+
+                try:
+                    decode_sync_request(body)
+                except (ValueError, TypeError, KeyError) as exc:
+                    raise HTTPError(
+                        400,
+                        f"Invalid sync request: {exc}",
+                    ) from exc
+
+                return self._forward(
+                    "POST",
+                    "/sync",
+                    body,
+                    carrier,
+                )
+
+            if method == "POST" and route == "/gc":
+                raise HTTPError(
+                    409,
+                    "GC disabled during offline editor mode",
+                )
+
+            if method == "POST" and route == "/edit":
+                raise HTTPError(
+                    409,
+                    "Use /sync during editor mode",
+                )
+
         if method == "GET":
             if route == "/healthz":
                 return self._json(200, {"ok": True, "node": self.name, "role": self.role, "region": self.region})
@@ -414,6 +489,235 @@ class Node:
             raise HTTPError(404, f"unknown route {route}")
 
         raise HTTPError(405, f"method {method} not allowed")
+
+    def _catch_up_editor(self):
+        """Recover the full operation history in editor mode."""
+
+        deadline = time.monotonic() + float(
+            os.environ.get("CATCHUP_SECONDS", "20")
+        )
+
+        while (
+            time.monotonic() < deadline
+            and not self._stop.is_set()
+        ):
+            recovered = False
+
+            for peer in self.peers:
+                try:
+                    status, body = http_request(
+                        "GET",
+                        peer + "/operations",
+                        timeout=self.timeout,
+                    )
+
+                    if status != 200:
+                        continue
+
+                    operations = decode_sync_request(body)
+
+                    if not operations:
+                        continue
+
+                    with self.lock:
+                        check_conflicts(
+                            self.replica.log,
+                            operations,
+                        )
+
+                        for op in operations:
+                            self.replica.apply(op)
+
+                    recovered = True
+
+                except Exception as exc:
+                    log_event(
+                        "warning",
+                        "editor_recovery_failed",
+                        peer=peer,
+                        error=str(exc),
+                    )
+
+            if recovered:
+                self._update_gauges()
+
+                log_event(
+                    "info",
+                    "editor_history_restored",
+                    node=self.name,
+                )
+
+                return
+
+            self._stop.wait(0.3)
+
+
+    def _cluster_status(self):
+        """Collect live health and convergence data."""
+
+        def inspect(peer):
+            name = peer.split("://")[-1].split(":")[0]
+
+            started = time.perf_counter()
+
+            try:
+                status, body = http_request(
+                    "GET",
+                    peer + "/doc",
+                    timeout=2.0,
+                )
+
+                if status != 200:
+                    raise RuntimeError(
+                        f"HTTP status {status}"
+                    )
+
+                info = json.loads(body)
+
+                text_hash = hashlib.sha256(
+                    info["text"].encode("utf-8")
+                ).hexdigest()
+
+                runs_hash = hashlib.sha256(
+                    json.dumps(
+                        info["runs"],
+                        sort_keys=True,
+                        ensure_ascii=False,
+                    ).encode("utf-8")
+                ).hexdigest()
+
+                return {
+                    "node": info.get("node", name),
+                    "region": info.get("region"),
+                    "available": True,
+                    "chars": info.get("chars", 0),
+                    "operations": info.get("ops", 0),
+                    "latencyMs": round(
+                        (time.perf_counter() - started)
+                        * 1000,
+                        2,
+                    ),
+                    "textHash": text_hash,
+                    "runsHash": runs_hash,
+                }
+
+            except Exception as exc:
+                return {
+                    "node": name,
+                    "region": None,
+                    "available": False,
+                    "chars": None,
+                    "operations": None,
+                    "latencyMs": None,
+                    "error": str(exc),
+                }
+
+        with ThreadPoolExecutor(
+            max_workers=max(1, len(self.peers))
+        ) as pool:
+            nodes = list(
+                pool.map(inspect, self.peers)
+            )
+
+        available = [
+            node for node in nodes
+            if node["available"]
+        ]
+
+        text_states = {
+            node["textHash"]
+            for node in available
+        }
+
+        rich_states = {
+            node["runsHash"]
+            for node in available
+        }
+
+        converged = (
+            len(nodes) > 0
+            and len(available) == len(nodes)
+            and len(text_states) == 1
+            and len(rich_states) == 1
+        )
+
+        return self._json(
+            200,
+            {
+                "ok": True,
+                "gateway": self.name,
+                "total": len(nodes),
+                "available": len(available),
+                "uniqueTextStates": len(text_states),
+                "uniqueRichStates": len(rich_states),
+                "converged": converged,
+                "nodes": nodes,
+                "checkedAt": datetime.now(
+                    timezone.utc
+                ).isoformat(),
+            },
+        )
+
+
+    def _handle_sync(self, body, carrier):
+        """Merge browser operations and return known operations."""
+
+        try:
+            incoming = decode_sync_request(body)
+
+            with self.lock:
+                rep = self.replica
+
+                check_conflicts(
+                    rep.log,
+                    incoming,
+                )
+
+                start = len(rep.log)
+
+                for op in incoming:
+                    rep.apply(op)
+
+                new_ops = list(rep.log[start:])
+
+                known_ops = list(rep.log)
+
+                text = rep.text()
+
+                runs = [
+                    [run, list(attrs)]
+                    for run, attrs in rep.runs()
+                ]
+
+        except (ValueError, TypeError, KeyError) as exc:
+            raise HTTPError(
+                400,
+                f"Invalid sync request: {exc}",
+            ) from exc
+
+        self._update_gauges()
+
+        if new_ops:
+            self.broadcast(
+                start,
+                new_ops,
+                carrier,
+            )
+
+        return self._json(
+            200,
+            {
+                "ok": True,
+                "node": self.name,
+                "region": self.region,
+                "received": len(incoming),
+                "applied": len(new_ops),
+                "operations": known_ops,
+                "text": text,
+                "runs": runs,
+            },
+        )
+
 
     def _handle_edit(self, body: bytes, carrier: dict[str, str]) -> tuple[int, bytes, str]:
         try:
